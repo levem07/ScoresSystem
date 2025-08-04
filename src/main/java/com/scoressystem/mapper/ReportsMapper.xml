@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.scoressystem.mapper.ReportsMapper">
+
+    <resultMap id="reMap" type="Reports">
+        <id column="id" property="id"/>
+        <result column="student_id" property="studentId"/>
+        <result column="blood_type" property="bloodType"/>
+        <result column="height" property="height"/>
+        <result column="speed" property="speed"/>
+        
+        <association property="student" javaType="Student">
+            <id column="student_no" property="studentNo"/>
+            <result column="student_name" property="studentName"/>
+            <result column="student_sex" property="studentSex"/>
+            <result column="stu_del" property="stuDel"/>
+            <result column="stu_age" property="stuAge"/>
+            <result column="stu_birthday" property="stuBirthday"/>
+        </association>
+    </resultMap>
+
+    <select id="getReportsByStudentId" resultMap="reMap">
+        select * from tb_reports,tb_student
+        where tb_reports.student_id = tb_student.student_no
+        and tb_reports.student_id = #{studentId}
+    </select>
+</mapper>

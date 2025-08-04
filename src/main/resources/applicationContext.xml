@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd">
+
+    <!--1.加载外部配置文件-->
+    <context:property-placeholder location="classpath:db.properties" file-encoding="utf-8"/>
+
+    <!--2.配置数据库连接池 德鲁伊-->
+    <bean id="dataSource" class="com.alibaba.druid.pool.DruidDataSource">
+        <property name="driverClassName" value="${jdbc.driverClassName}"/>
+        <property name="url" value="${jdbc.url}"/>
+        <property name="username" value="${jdbc.username}"/>
+        <property name="password" value="${jdbc.password}"/>
+    </bean>
+
+    <!--3.配置SqlSessionFacory-->
+    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <!--配置数据源-->
+        <property name="dataSource" ref="dataSource"/>
+        <!--指定MyBatis的Mapper文件位置-->
+        <!--<property name="mapperLocations" value="classpath:mapper/*.xml"/>-->
+        <!--指定MyBatis实体类的别名-->
+        <property name="typeAliasesPackage" value="com.scoressystem.pojo"/>
+    </bean>
+
+    <!--4.spring框架给Mapper层接口 自动生成对象(底层就是JDK动态代理)-->
+    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <!--指定Mapper接口所在的包,Spring 框架会自动通过动态代理模式(反射) 生成对象-->
+        <property name="basePackage" value="com.scoressystem.mapper"/>
+    </bean>
+
+    <!--5.配置TeacherServiceImpl的bean-->
+    <bean id="teacherService" class="com.scoressystem.service.impl.TeacherServiceImpl">
+        <property name="teacherMapper" ref="teacherMapper"/>
+    </bean>
+
+    <!--6.配置StudentServiceImpl的bean-->
+    <bean id="studentService" class="com.scoressystem.service.impl.StudentServiceImpl">
+        <property name="studentMapper" ref="studentMapper"/>
+    </bean>
+</beans>

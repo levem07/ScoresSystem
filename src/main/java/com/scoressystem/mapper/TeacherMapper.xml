@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.scoressystem.mapper.TeacherMapper">
+
+    <!--
+    定义结果集映射
+    别名映射
+    -->
+    <resultMap id="teacherMap" type="Teacher">
+        <id column="id" property="id" />
+        <result column="tname" property="tname" />
+        <result column="tpass" property="tpass" />
+        <result column="tage" property="tage" />
+        <result column="tsex" property="tsex" />
+        <result column="tdel" property="tdel" />
+    </resultMap>
+    <!--01-查询所有老师信息
+       id="findAll" 方法名字
+       resultType="com.scoressyetem.pojo.Teacher" 返回值
+    -->
+    <select id="findAll" resultMap="teacherMap">
+        select *
+        from tb_teacher
+        where tdel = 0
+    </select>
+
+    <!--    增删改默认返回int，不用写返回值类型-->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into tb_teacher (id, tname, tpass, tage, tsex, tdel)
+        values (null, #{tname}, #{tpass}, #{tage}, #{tsex}, 0)
+    </insert>
+
+    <update id="update">
+        update tb_teacher
+        set tname = #{tname},
+            tpass = #{tpass},
+            tage  = #{tage},
+            tsex  = #{tsex},
+            tdel  = #{tdel}
+        where id = #{id}
+    </update>
+
+    <delete id="delete">
+        update tb_teacher
+        set tdel = 1
+        where id = #{id}
+    </delete>
+
+    <!-- 根据ID查询老师信息 -->
+    <select id="findById" resultType="Teacher">
+        select *
+        from tb_teacher
+        where id = #{id}
+    </select>
+
+    <select id="findByName" resultType="Teacher">
+        select * from tb_teacher
+        where tname like #{tname}
+        and tdel = 0
+    </select>
+
+    <select id="findByAge" resultType="Teacher">
+        select * from tb_teacher
+        where tage between #{minAge} and #{maxAge}
+    </select>
+
+    <select id="findByPage" resultType="Teacher">
+        select * from tb_teacher
+        where tdel = 0 limit #{startIndex}, #{pageSize}
+    </select>
+
+    <select id="getTeacherInfo" resultType="map">
+        select max(tage) as maxAge,
+               min(tage) as minAge,
+               avg(tage) as avgAge
+        from tb_teacher
+        where tdel = 0
+    </select>
+    <!-- 正确的SQL映射 -->
+    <select id="getTeacherByName" resultType="Teacher">
+        SELECT * FROM tb_teacher
+        WHERE tname = #{name} AND tpass = #{password}
+    </select>
+</mapper>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.scoressystem.mapper.GradeMapper">
+
+    <resultMap id="GraMap" type="Grade">
+        <id column="gid" property="id"/>
+        <result column="gradename" property="gradename"/>
+        <result column="loc" property="loc"/>
+        <collection property="teacherList" ofType="Teacher">
+            <id column="id" property="id" />
+            <result column="tname" property="tname" />
+            <result column="tpass" property="tpass" />
+            <result column="tage" property="tage" />
+            <result column="tsex" property="tsex" />
+            <result column="tdel" property="tdel" />
+        </collection>
+    </resultMap>
+
+    <select id="getGradeByName" resultMap="GraMap">
+        select tb_grade.id gid,tb_grade.gradename, tb_grade.loc,tb_teacher.*
+        from tb_grade,tb_teacher
+        where tb_grade.id = tb_teacher.grade_id
+        and tb_grade.gradename like concat('%',#{gradename},'%')
+    </select>
+</mapper>

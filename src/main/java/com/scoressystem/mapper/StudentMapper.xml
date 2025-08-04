@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.scoressystem.mapper.StudentMapper">
+    <resultMap id="stuMap" type="Student">
+        <id column="student_no" property="studentNo"/>
+        <result column="student_name" property="studentName"/>
+        <result column="student_sex" property="studentSex"/>
+        <result column="stu_del" property="stuDel"/>
+        <result column="stu_age" property="stuAge"/>
+        <result column="stu_birthday" property="stuBirthday"/>
+    </resultMap>
+    <insert id="addStudents">
+        insert into tb_student values
+        <foreach collection="list" separator="," item="s">
+            (#{s.studentNo},
+            #{s.studentName},
+            #{s.studentSex},
+            #{s.stuDel},
+            #{s.stuAge},
+            now())
+        </foreach>
+    </insert>
+    <insert id="addStudent">
+        insert into tb_student (student_no, student_name, student_sex, stu_del, stu_age, stu_birthday)
+        values (#{studentNo}, #{studentName}, #{studentSex}, 0, #{stuAge}, #{stuBirthday})
+    </insert>
+    <update id="updateStudent">
+        update tb_student
+        <set>
+            <if test="studentName!=null and studentName!=''">
+                student_name=#{studentName},
+            </if>
+            <if test="studentSex!=null and studentSex!=''">
+                student_sex=#{studentSex},
+            </if>
+            <if test="stuAge!=null">
+                stu_age=#{stuAge},
+            </if>
+            <if test="stuBirthday!=null and stuBirthday!=''">
+                stu_birthday=#{stuBirthday},
+            </if>
+            <if test="stuDel!=null">
+                stu_del=#{stuDel},
+            </if>
+        </set>
+        where student_no=#{studentNo}
+    </update>
+    <delete id="deleteStudents">
+        delete from tb_student
+        where student_no in
+        <foreach collection="array" open="(" separator="," close=")" item="no">
+            #{no}
+        </foreach>
+    </delete>
+
+    <update id="deleteStudentById">
+        update tb_student
+        set stu_del=1
+        where student_no=#{studentNo}
+    </update>
+
+    <select id="selectAllstudents" resultMap="stuMap">
+        select * from tb_student
+        <where>
+            <if test="sex!=null and sex!=''">
+                and student_sex=#{sex}
+            </if>
+            <if test="age!=null">
+                and stu_age=#{age}
+            </if>
+            and stu_del=0
+        </where>
+    </select>
+
+
+    <resultMap id="stuTeaMap" type="Student">
+        <id column="student_no" property="studentNo"/>
+        <result column="student_name" property="studentName"/>
+        <result column="student_sex" property="studentSex"/>
+        <result column="stu_del" property="stuDel"/>
+        <result column="stu_age" property="stuAge"/>
+        <result column="stu_birthday" property="stuBirthday"/>
+        <collection property="teacherList" ofType="Teacher">
+            <id column="id" property="id"/>
+            <result column="tname" property="tname"/>
+            <result column="tpass" property="tpass"/>
+            <result column="tage" property="tage"/>
+            <result column="tsex" property="tsex"/>
+            <result column="tdel" property="tdel"/>
+        </collection>
+    </resultMap>
+    <select id="findStudentInfoById" resultMap="stuTeaMap">
+        select tb_student.*,tb_teacher.* from tb_student
+        inner join tb_stu_tea on tb_student.student_no=tb_stu_tea.stu_id
+        inner join tb_teacher on tb_stu_tea.tea_id=tb_teacher.id
+        where tb_student.student_no=#{studentNo}
+    </select>
+
+    <select id="selectAllStudentsByPage" resultMap="stuMap">
+        select * from tb_student
+        where student_name like concat('%',#{studentName},'%')
+        and stu_del=0
+        limit #{pageStart},#{pageSize}
+    </select>
+
+    <select id="selectAllStudentsCount" resultType="long">
+        select count(*) from tb_student
+        where student_name like concat('%',#{studentName},'%')
+        and stu_del=0
+    </select>
+    <select id="getAllStudentsBySname" resultType="com.scoressystem.pojo.Student">
+        select * from tb_student
+        where student_name like concat('%',#{studentName},'%')
+        and stu_del=0
+    </select>
+
+    <select id="getStudentById" resultType="com.scoressystem.pojo.Student">
+        select * from tb_student
+        where student_no=#{studentNo}
+        and stu_del=0
+    </select>
+</mapper>
