@@ -46,7 +46,7 @@
 					    <a href="javascript:;" data-url="admin-info.html" style="color:black" data-id='5' data-text="个人信息">个人信息</a>
 					  </li>
 					   -->
-					  <li class="layui-nav-item" ><a href="javascript:;" data-url="loginOut" style="color:black" >退出</a></li>
+					  <li class="layui-nav-item" ><a href="javascript:;" data-url="loginOut" style="color:black" >欢迎您:<span id="nowusername">xxxxx</span></a></li>
 					</ul>
 				</div>
 				<!--主体内容-->
@@ -87,30 +87,53 @@
 		})
 	/* 	$("#loginOut").on('click',loginOut); */
 		function loginOut(){
-			 $.ajax({
-	                //几个参数需要注意一下
-	                    type: "POST",//方法类型
-	                    dataType: "json",//预期服务器返回的数据类型
-	                    url: "/teacher/loginOut",//url
-	                    data: {},
-	                    success: function (result) {
-	                    	if (result.code == "0") {
-	                    			location.href="/login.html";
-			                    }else{
-			                    	alert(result.msg);
-			                    }
-	                    },
-	                    error : function() {
-	                    	layer.msg('服务器错误', {
-	                            icon: 5
-	                        });
-	                    }
-	                });
+
+			layer.confirm('确定要退出？', {
+				btn: ['确定', '取消'] //按钮
+			}, function(){
+				$.ajax({
+					//几个参数需要注意一下
+					type: "POST",//方法类型
+					dataType: "json",//预期服务器返回的数据类型
+					url: "/user/loginOut",//url
+					data: {},
+					success: function (result) {
+						if (result.code == "0") {
+							location.href="/login.html";
+						}else{
+							alert(result.msg);
+						}
+					},
+					error : function() {
+						layer.msg('服务器错误', {
+							icon: 5
+						});
+					}
+				});
+			}, function(){
+				// layer.msg('第二个回调', {
+				// 	time: 20000, // 20s 后自动关闭
+				// 	btn: ['明白了', '知道了']
+				// });
+			});
 		}
 		</script>
 		<script src="assets/admin/layui/layui.js" type="text/javascript" charset="utf-8"></script>
 		<script src="assets/admin/js/common.js" type="text/javascript" charset="utf-8"></script>
 		<script src="assets/admin/js/main.js" type="text/javascript" charset="utf-8"></script>
-		
+		<script>
+			$(function (){
+				$.getJSON("/user/getnowuser",function (result){
+					if (result.code=="0"){
+						var nowusername=result.data;
+						$("#nowusername").text(nowusername);
+					}else{
+						layer.msg('请先登录', {icon: 5},function (){
+							// location.href="/login.html";
+						});
+					}
+				});
+			})
+		</script>
 	</body>
 </html>

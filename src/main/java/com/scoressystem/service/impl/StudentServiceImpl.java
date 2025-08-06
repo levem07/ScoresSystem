@@ -3,13 +3,18 @@ package com.scoressystem.service.impl;
 import com.scoressystem.mapper.StudentMapper;
 import com.scoressystem.pojo.Student;
 import com.scoressystem.service.StudentService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+@Service
 public class StudentServiceImpl implements StudentService {
 
+    @Resource
     StudentMapper studentMapper;
 
     @Override
@@ -45,11 +50,6 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Student getStudentById(Integer studentNo) {
         return studentMapper.getStudentById(studentNo);
-    }
-
-
-    public void setStudentMapper(StudentMapper studentMapper) {
-        this.studentMapper = studentMapper;
     }
 
 

@@ -31,13 +31,6 @@
         <property name="basePackage" value="com.scoressystem.mapper"/>
     </bean>
 
-    <!--5.配置TeacherServiceImpl的bean-->
-    <bean id="teacherService" class="com.scoressystem.service.impl.TeacherServiceImpl">
-        <property name="teacherMapper" ref="teacherMapper"/>
-    </bean>
+    <context:component-scan base-package="com.scoressystem.service"/>
 
-    <!--6.配置StudentServiceImpl的bean-->
-    <bean id="studentService" class="com.scoressystem.service.impl.StudentServiceImpl">
-        <property name="studentMapper" ref="studentMapper"/>
-    </bean>
 </beans>

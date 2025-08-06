@@ -3,12 +3,15 @@ package com.scoressystem.service.impl;
 import com.scoressystem.mapper.TeacherMapper;
 import com.scoressystem.pojo.Teacher;
 import com.scoressystem.service.TeacherService;
+import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.List;
 
-
+@Service
 public class TeacherServiceImpl implements TeacherService {
 
+    @Resource
     TeacherMapper teacherMapper;
 
 
@@ -25,9 +28,5 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     public Teacher getTeacherByName(String userName, String password) {
         return teacherMapper.getTeacherByName(userName, password);
-    }
-
-    public void setTeacherMapper(TeacherMapper teacherMapper) {
-        this.teacherMapper = teacherMapper;
     }
 }

@@ -18,6 +18,8 @@ public class CodeController {
     @GetMapping("/code")
     public void createCode(HttpServletRequest request, HttpServletResponse response){
         try {
+            request.setCharacterEncoding("utf-8");
+            response.setContentType("image/jpeg");
             int length = 120;
             int width = 50;
             BufferedImage image = new BufferedImage(length,width,BufferedImage.TYPE_INT_RGB);

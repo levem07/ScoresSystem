@@ -23,4 +23,10 @@ public class Results<T> {
         this.code = code;
         this.msg = msg;
     }
+
+    public Results(String code, String msg, T data) {
+        this.code = code;
+        this.msg = msg;
+        this.data = data;
+    }
 }

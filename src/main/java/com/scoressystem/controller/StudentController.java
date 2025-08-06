@@ -5,24 +5,24 @@ import com.scoressystem.pojo.Student;
 import com.scoressystem.service.StudentService;
 import com.scoressystem.utils.Results;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Controller
+@RestController
 @RequestMapping("/student")
 public class StudentController {
 
-    @Autowired
+    @Resource
     StudentService studentService;
 
     @RequestMapping("/getAllStudent")
-    @ResponseBody
     public Results<List<Student>> studentPage(@RequestParam(value = "studentName", defaultValue = "") String studentName,
                                               @RequestParam(value = "page", defaultValue = "1") int pageIndex,
                                               @RequestParam(value = "limit", defaultValue = "5") int pageSize) {
@@ -39,7 +39,6 @@ public class StudentController {
     }
 
     @RequestMapping("/updateStudent")
-    @ResponseBody
     public Results<String> updateStudent(Student student) {
         int result = studentService.updateStudent(student);
         if (result > 0) {
@@ -50,7 +49,6 @@ public class StudentController {
     }
 
     @RequestMapping("/deleteStudent")
-    @ResponseBody
     public Results<String> deleteStudent(@RequestParam("studentNo") Integer studentNo) {
         int result = studentService.deleteStudentById(studentNo);
         if (result > 0) {
@@ -61,7 +59,6 @@ public class StudentController {
     }
 
     @RequestMapping("/addStudent")
-    @ResponseBody
     public Results<String> addStudent(Student student) {
         Student existingStudent = studentService.getStudentById(student.getStudentNo());
         if (existingStudent != null) {
@@ -77,8 +74,4 @@ public class StudentController {
         }
     }
 
-
-    public void setStudentService(StudentService studentService) {
-        this.studentService = studentService;
-    }
 }
