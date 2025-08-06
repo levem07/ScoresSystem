@@ -20,4 +20,6 @@ public interface SubjectsService {
     Subjects getSubjectsByName(String SubjectName);
 
     Subjects getSubjectById(Integer SubjectNo);
+
+    List<Subjects> getAllSubjects();
 }

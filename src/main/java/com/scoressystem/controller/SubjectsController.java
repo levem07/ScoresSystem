@@ -4,6 +4,7 @@ package com.scoressystem.controller;
 import com.scoressystem.pojo.Subjects;
 import com.scoressystem.service.SubjectsService;
 import com.scoressystem.utils.Results;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -71,5 +72,13 @@ public class SubjectsController {
             return new Results<>("1", "添加失败");
         }
     }
-    
+
+    @PostMapping("/subjectSelect")
+    public Results<List<Subjects>> subjectSelect() {
+        List<Subjects> subjectsList = subjectsService.getAllSubjects();
+        if (subjectsList.isEmpty()) {
+            return new Results<>("1", "没有找到相关课程");
+        }
+        return new Results<>("0", "查询成功", subjectsList);
+    }
 }

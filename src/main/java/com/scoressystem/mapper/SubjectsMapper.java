@@ -21,4 +21,5 @@ public interface SubjectsMapper {
 
     Subjects getSubjectById(Integer id);
 
+    List<Subjects> getAllSubjects();
 }

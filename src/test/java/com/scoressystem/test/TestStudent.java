@@ -73,4 +73,13 @@ public class TestStudent {
 
     }
 
+    @Test
+    public void testGetAllStudentsBySname() {
+        String studentName = "张三";
+        List<Student> students = studentMapper.getAllStudentsBySname("");
+        for (Student student : students) {
+            System.out.println(student);
+        }
+    }
+
 }

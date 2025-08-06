@@ -110,7 +110,8 @@
         where student_name like concat('%',#{studentName},'%')
         and stu_del=0
     </select>
-    <select id="getAllStudentsBySname" resultType="com.scoressystem.pojo.Student">
+
+    <select id="getAllStudentsBySname" resultMap="stuMap">
         select * from tb_student
         where student_name like concat('%',#{studentName},'%')
         and stu_del=0

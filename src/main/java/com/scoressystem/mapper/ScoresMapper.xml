@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.scoressystem.mapper.ScoresMapper">
+
+    <resultMap id="scMap" type="com.scoressystem.pojo.Scores">
+        <id column="id" property="id"/>
+        <result column="stu_id" property="stuId"/>
+        <result column="sub_id" property="subId"/>
+        <result column="score" property="score"/>
+        <result column="del" property="del"/> <!-- column对应tb_scores.del，无需修改 -->
+        <result column="student_name" property="stuName"/>
+        <result column="subName" property="subName"/>
+        <!-- 注意：此处原配置重复定义了del，已删除重复项 -->
+    </resultMap>
+
+    <insert id="addScore">
+        insert into tb_scores (stu_id, sub_id, score, del)
+        values (#{stuId}, #{subId}, #{score}, 0)
+    </insert>
+
+    <update id="deleteScoreById">
+        update tb_scores
+        set del = 1
+        where id = #{id}
+    </update>
+
+    <update id="updateScore">
+        update tb_scores
+        <set>
+            <if test="stuId != null">stu_id = #{stuId},</if>
+            <if test="subId != null">sub_id = #{subId},</if>
+            <if test="score != null">score = #{score},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="selectAllScoresByPage" resultMap="scMap">
+        select tb_scores.*, tb_student.student_name, tb_subjects.name as subName
+        from tb_scores
+        join tb_student on tb_scores.stu_id = tb_student.student_no
+        join tb_subjects on tb_scores.sub_id = tb_subjects.id
+        where tb_student.student_name like concat('%', #{stuName}, '%')  <!-- 补充表名前缀 -->
+        and tb_scores.del = 0  <!-- 明确指定tb_scores表的del字段 -->
+        limit #{pageStart}, #{pageSize}  <!-- 合并为一行，避免语法问题 -->
+    </select>
+
+    <select id="selectAllScoresCount" resultType="java.lang.Long">
+        select count(*)
+        from tb_scores
+        join tb_student on tb_scores.stu_id = tb_student.student_no
+        join tb_subjects on tb_scores.sub_id = tb_subjects.id
+        where tb_student.student_name like concat('%', #{stuName}, '%')  <!-- 补充表名前缀 -->
+        and tb_scores.del = 0  <!-- 明确指定tb_scores表的del字段 -->
+    </select>
+
+    <select id="getAllScoresBySname" resultMap="scMap">
+        select tb_scores.*, tb_student.student_name, tb_subjects.name as subName
+        from tb_scores
+        join tb_student on tb_scores.stu_id = tb_student.student_no
+        join tb_subjects on tb_scores.sub_id = tb_subjects.id
+        where tb_student.student_name = #{stuName}  <!-- 补充表名前缀 -->
+        and tb_scores.del = 0  <!-- 明确指定tb_scores表的del字段 -->
+        and tb_student.del = 0  <!-- 确保学生表的del字段也为0 -->
+    </select>
+
+    <select id="getScoreById" resultMap="scMap">
+        select *
+        from tb_scores
+        where id = #{id}
+        and del = 0  <!-- 单表查询，del字段唯一，可保持不变（或加tb_scores.更规范） -->
+    </select>
+    <select id="getScoreByStuIdAndSubId" resultMap="scMap">
+        select *
+        from tb_scores
+        where stu_id = #{stuId}
+        and sub_id = #{subId}
+        and del = 0  <!-- 单表查询，del字段唯一，可保持不变（或加tb_scores.更规范） -->
+    </select>
+</mapper>

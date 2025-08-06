@@ -50,4 +50,9 @@ public class SubjectsServiceImpl implements SubjectsService {
     public Subjects getSubjectById(Integer SubjectNo) {
         return subjectsMapper.getSubjectById(SubjectNo);
     }
+
+    @Override
+    public List<Subjects> getAllSubjects() {
+        return subjectsMapper.getAllSubjects();
+    }
 }

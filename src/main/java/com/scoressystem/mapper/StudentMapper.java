@@ -1,6 +1,7 @@
 package com.scoressystem.mapper;
 
 import com.scoressystem.pojo.Student;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Map;
@@ -47,7 +48,7 @@ public interface StudentMapper {
 
     int deleteStudentById(Integer studentNo);
 
-    List<Student> getAllStudentsBySname(String studentName);
+    List<Student> getAllStudentsBySname(@Param("studentName")  String studentName);
 
     int addStudent(Student student);
 

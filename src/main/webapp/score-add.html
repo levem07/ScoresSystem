@@ -20,26 +20,23 @@
 			<div class="layui-form-item">
 				<label class="layui-form-label">请选择学生</label>
 				<div class="layui-input-block">
-					   <select name="studentId" id="studentId" lay-verify="required"  lay-search="">
+					   <select name="stuId" id="stuId" lay-verify="required"  lay-search="">
           				<option value="">请选择学生</option>
        				 </select>
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">测评类别</label>
+				<label class="layui-form-label">科目</label>
 				<div class="layui-input-block">
-					<select name="scoreType" lay-verify="required">
-						<option value="">请选择测评类别</option>
-						<option value="1">习题</option>
-						<option value="2">测验</option>
-						<option value="3">考试成绩</option>
+					<select name="subId" id="subId" lay-verify="required" lay-search="">
+						<option value="">请选择科目</option>
 					</select>
 				</div>
 			</div>
 			<div class="layui-form-item">
 				<label class="layui-form-label">分数</label>
 				<div class="layui-input-block">
-					<input type="text" name="scoreValue" lay-verify="scoreValue"
+					<input type="text" name="score" lay-verify="scoreValue"
 						placeholder="请输入分数" autocomplete="off" class="layui-input">
 				</div>
 			</div>
@@ -77,11 +74,11 @@
                success: function (result) {
                	if (result.code == "0") {
                		var data=result.data;
-               		$("#studentId").html('<option value="">请输入/选择学生</option>');
+               		$("#stuId").html('<option value="">请输入/选择学生</option>');
                		if(data.length>0){
                			for(i=0;i<data.length;i++){
                				var temp=data[i];
-               				$("#studentId").append('<option value="'+temp.studentNo+'">'+temp.studentName+'</option>');
+               				$("#stuId").append('<option value="'+temp.studentNo+'">'+temp.studentName+'</option>');
                			}
                			layui.form.render('select');
                		}
@@ -98,8 +95,36 @@
                    });
                }
            });
-		  
-		  
+
+			$.ajax({
+				type: "POST",//方法类型
+				dataType: "json",//预期服务器返回的数据类型
+				url: "/subjects/subjectSelect",//科目数据接口URL，需要根据实际情况修改
+				data: {},
+				success: function (result) {
+					if (result.code == "0") {
+						var data=result.data;
+						$("#subId").html('<option value="">请选择科目</option>');
+						if(data.length>0){
+							for(i=0;i<data.length;i++){
+								var subject = data[i];
+								// 假设科目数据中有id和name字段，根据实际接口返回字段修改
+								$("#subId").append('<option value="'+subject.id+'">'+subject.name+'</option>');
+							}
+							form.render('select'); //重新渲染下拉框
+						}
+					}else{
+						layer.msg('加载科目下拉框失败', {
+							icon: 5
+						});
+					}
+				},
+				error : function() {
+					layer.msg('加载科目下拉框失败', {
+						icon: 5
+					});
+				}
+			});
 		  
 		  //创建一个编辑器
 		  var editIndex = layedit.build('LAY_demo_editor');

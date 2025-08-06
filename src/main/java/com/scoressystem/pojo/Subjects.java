@@ -16,4 +16,5 @@ public class Subjects {
     private String description;
     private Integer hours;
     private int del;
+
 }

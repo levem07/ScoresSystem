@@ -6,9 +6,7 @@ import com.scoressystem.service.StudentService;
 import com.scoressystem.utils.Results;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.HashMap;
@@ -72,6 +70,18 @@ public class StudentController {
         } else {
             return new Results<>("1", "添加失败");
         }
+    }
+
+    @PostMapping("/studentSelect")
+    public Results<List<Student>> studentSelect() {
+
+        List<Student> students = studentService.getAllStudentsBySname("");
+        if (students.size() > 0) {
+            return new Results<>("0", "查询成功", students);
+        } else {
+            return new Results<>("1", "查询失败");
+        }
+
     }
 
 }

@@ -3,6 +3,14 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.scoressystem.mapper.SubjectsMapper">
+
+    <resultMap id="subMap" type="com.scoressystem.pojo.Subjects">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="hours" property="hours"/>
+        <result column="del" property="del"/>
+    </resultMap>
     <insert id="addSubject">
         insert into tb_subjects
         values (null,#{name},#{description},#{hours}, 0)
@@ -27,7 +35,7 @@
         where id = #{id}
     </update>
 
-    <select id="selectAllSubjectsByPage" resultType="com.scoressystem.pojo.Subjects">
+    <select id="selectAllSubjectsByPage" resultMap="subMap">
         select *
         from tb_subjects
         where name like concat('%', #{name}, '%')
@@ -41,17 +49,22 @@
         where name like concat('%', #{name}, '%')
           and del = 0
     </select>
-    <select id="getSubjectsByName" resultType="com.scoressystem.pojo.Subjects">
+    <select id="getSubjectsByName" resultMap="subMap">
         select *
         from tb_subjects
         where name = #{name}
           and del = 0
     </select>
-    <select id="getSubjectById" resultType="com.scoressystem.pojo.Subjects">
+    <select id="getSubjectById" resultMap="subMap">
         select *
         from tb_subjects
         where id = #{id}
           and del = 0
+    </select>
+    <select id="getAllSubjects" resultMap="subMap">
+        select *
+        from tb_subjects
+        where del = 0
     </select>
 
 

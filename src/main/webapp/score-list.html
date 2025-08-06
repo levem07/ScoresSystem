@@ -41,10 +41,10 @@
 				<thead>
 					<tr>
 						<th lay-data="{type:'checkbox', }"></th>
-						<th lay-data="{field:'scoreId',sort: true}">成绩编号</th>
-						<th lay-data="{field:'studentName'}">姓名</th>
-						<th lay-data="{field:'scoreTypeName'}">考试类型</th>
-						<th lay-data="{field:'scoreValue'}">成绩</th>
+						<th lay-data="{field:'id',sort: true}">成绩编号</th>
+						<th lay-data="{field:'stuName'}">姓名</th>
+						<th lay-data="{field:'subName'}">考试科目</th>
+						<th lay-data="{field:'score'}">成绩</th>
 						<th
 							lay-data="{fixed: 'right', width:220, align:'left', toolbar: '#barDemo'}"></th>
 					</tr>
@@ -82,12 +82,12 @@
 				        area: ['500px', '200px'],
 				        success : function(layero, index){
 				            var body = layui.layer.getChildFrame('body', index);
-				            body.find("#scoreId").text(data.scoreId);
-				            body.find("#studentName").text(data.studentName);
-				            body.find("#scoreType").text(data.scoreTypeName);
-				            body.find("#scoreValue").text(data.scoreValue);
+				            body.find("#id").text(data.id);
+				            body.find("#stuName").text(data.stuName);
+				            body.find("#subName").text(data.subName);
+				            body.find("#score").text(data.score);
 				        }});
-				} 
+				}
 				if (obj.event === 'del') {
 					layer.confirm('真的删除成绩信息吗？', function(index) {
 						var data = obj.data;
@@ -115,7 +115,7 @@
 			                    }
 			                });
 					});
-				} 
+				}
 				if (obj.event === 'edit') {
 					var editFrom = layui.layer.open({
 				        title : "编辑学生成绩信息",
@@ -126,20 +126,32 @@
 				            var body = layui.layer.getChildFrame('body', index);
 				            //获取窗口对象
 				            var iframeWindow = layero.find('iframe')[0].contentWindow;
-				            body.find("#scoreValue").val(data.scoreValue);
-				            body.find("#scoreId").val(data.scoreId);
-				            body.find("#scoreType option[value="+data.scoreType+"]").attr("selected","selected");
-				            body.find("#studentId option[value="+data.studentId+"]").attr("selected","selected");
+							console.log(data.stuId);
+							body.find("#score").val(data.score);
+							body.find("#id").val(data.id);
+
+							// 2. 调用子页面方法，传递参数并触发下拉框加载
+							// 重点：确保data.stuId和data.subId是正确的值（与下拉框option的value一致）
+							body.find("#stuIdHidden").val(data.stuId);
+							body.find("#subIdHidden").val(data.subId);
+
+				            // 4. 渲染表单
 				            iframeWindow.layui.form.render();
+							iframeWindow.layui.form.render();
 				            iframeWindow.layui.form.render('select');
-				        }});
+				        },error: function(layero, index){
+				            layer.msg('加载编辑成绩信息失败', {
+				                icon: 5
+				            });
+				        }
+					});
 				}
 			});
 
 			//触发事件
 			var active = {
 				tabAdd : function() {
-					
+
 					layer.open({
 					      type: 2,
 					      title: '添加学生成绩信息',
@@ -149,15 +161,15 @@
 					      area: ['800px', '400px'],
 					      content: '/score-add.html'
 					    });
-				
+
 				},search:function(){
 					var name=$("#studentNameSearch").val();
 					table.reload('scoreTest',{
 							method: 'POST'
-						 , where: {"studentName":name},page: {
+						 , where: {"stuName":name},page: {
 						    curr: 1 //重新从第 1 页开始
 						  }
-						 
+
 						})
 				}
 			};
