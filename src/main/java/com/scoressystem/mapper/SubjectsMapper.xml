@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.scoressystem.mapper.SubjectsMapper">
+    <insert id="addSubject">
+        insert into tb_subjects
+        values (null,#{name},#{description},#{hours}, 0)
+    </insert>
+    <update id="deleteSubjectById" >
+        update tb_subjects set del = 1
+        where id = #{id}
+    </update>
+    <update id="updateSubject">
+        update tb_subjects
+        <set>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="description != null and description != ''">
+                description = #{description},
+            </if>
+            <if test="hours != null">
+                hours = #{hours},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="selectAllSubjectsByPage" resultType="com.scoressystem.pojo.Subjects">
+        select *
+        from tb_subjects
+        where name like concat('%', #{name}, '%')
+          and del = 0
+            limit #{pageStart}
+            , #{pageSize}
+    </select>
+    <select id="selectAllSubjectsCount" resultType="java.lang.Long">
+        select count(*)
+        from tb_subjects
+        where name like concat('%', #{name}, '%')
+          and del = 0
+    </select>
+    <select id="getSubjectsByName" resultType="com.scoressystem.pojo.Subjects">
+        select *
+        from tb_subjects
+        where name = #{name}
+          and del = 0
+    </select>
+    <select id="getSubjectById" resultType="com.scoressystem.pojo.Subjects">
+        select *
+        from tb_subjects
+        where id = #{id}
+          and del = 0
+    </select>
+
+
+</mapper>
