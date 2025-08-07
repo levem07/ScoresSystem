@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <title>学生成绩雷达图</title>
-  <!-- 引入axios用于发送HTTP请求 -->
   <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    #container { padding: 20px; box-sizing: border-box; }
+  </style>
 </head>
 <body style="height: 100%; margin: 0">
 <div id="container" style="height: 100%"></div>
@@ -12,120 +14,118 @@
 <script type="text/javascript" src="https://fastly.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 
 <script type="text/javascript">
-  // 初始化图表
   var dom = document.getElementById('container');
   var myChart = echarts.init(dom, null, {
     renderer: 'canvas',
     useDirtyRect: false
   });
 
-  // 从后端获取所有科目和学生成绩数据并绘制雷达图
   function loadDataAndRenderChart() {
-    // 调用修改后的后端API获取所有科目和当前学生的成绩
     axios.get('/score/getAllSubjectsAndMyScores')
             .then(function(response) {
-              // 检查响应状态
               if (response.data.code === "0") {
                 var resultData = response.data.data;
-                var allSubjects = resultData.subjects;  // 所有科目列表
-                var myScores = resultData.scores;       // 学生已有的成绩列表
+                var allSubjects = resultData.subjects;       // 所有科目
+                var myScores = resultData.myScores;          // 个人成绩（修正字段名）
+                var allScores = resultData.allScores;        // 全班所有成绩
 
-                // 将成绩数据转换为以科目ID为键的映射，便于查找
-                var scoreMap = {};
-                myScores.forEach(function(score) {
-                  scoreMap[score.subId] = score.score;
+                // 1. 处理个人成绩（无成绩则为0）
+                var myScoreMap = {};
+                myScores.forEach(score => {
+                  myScoreMap[score.subId] = score.score || 0;
                 });
 
-                // 提取科目和对应分数（无成绩则为0）
-                var radarIndicators = [];  // 雷达图指标（所有科目）
-                var scoreValues = [];      // 对应分数（无成绩为0）
+                // 2. 处理班级平均分（按科目分组计算）
+                var subjectScoreStats = {}; // 结构: { subId: { total: 总分, count: 人数 } }
 
-                allSubjects.forEach(function(subject) {
-                  // 添加科目到指标列表
+                // 初始化所有科目统计数据
+                allSubjects.forEach(subject => {
+                  subjectScoreStats[subject.id] = { total: 0, count: 0 };
+                });
+
+                // 累加所有学生的成绩
+                allScores.forEach(score => {
+                  const subId = score.subId;
+                  if (subjectScoreStats[subId]) {
+                    subjectScoreStats[subId].total += (score.score || 0); // 无成绩按0算
+                    subjectScoreStats[subId].count += 1;
+                  }
+                });
+
+                // 3. 提取雷达图数据
+                var radarIndicators = [];
+                var myScoreValues = [];
+                var avgScoreValues = [];
+
+                allSubjects.forEach(subject => {
+                  const subId = subject.id;
+                  // 科目指标
                   radarIndicators.push({
-                    name: subject.name,  // 科目名称
-                    max: 100  // 满分值，可以根据实际情况调整
+                    name: subject.name, // 修正科目名称字段（后端Subjects类应为subName）
+                    max: 100
                   });
-
-                  // 获取该科目的成绩，若无则为0
-                  var score = scoreMap[subject.id] !== undefined ? scoreMap[subject.id] : 0;
-                  scoreValues.push(score);
+                  // 个人成绩（无则0）
+                  myScoreValues.push(myScoreMap[subId] || 0);
+                  // 班级平均分（无数据则0）
+                  const stats = subjectScoreStats[subId];
+                  const avg = stats.count > 0 ? (stats.total / stats.count).toFixed(1) : 0;
+                  avgScoreValues.push(Number(avg));
                 });
 
-                // 设置雷达图配置
+                // 4. 雷达图配置
                 var option = {
                   title: {
-                    text: '我的成绩雷达图',
+                    text: '个人成绩 vs 班级平均分(每科只统计有分数的同学)',
                     left: 'center'
                   },
                   tooltip: {
                     trigger: 'item',
-                    formatter: function(params) {
-                      return params.name + ': ' + params.value + '分';
-                    }
+                    formatter: params => `${params.name}: ${params.value}分`
                   },
                   legend: {
-                    data: ['我的成绩'],
+                    data: ['我的成绩', '班级平均分'],
                     bottom: 10
                   },
                   radar: {
                     indicator: radarIndicators,
-                    splitArea: {
-                      areaStyle: {
-                        color: ['rgba(255,255,255,0.3)', 'rgba(200,200,200,0.3)']
-                      }
-                    },
-                    axisLine: {
-                      lineStyle: {
-                        color: '#666'
-                      }
-                    }
+                    splitArea: { areaStyle: { color: ['rgba(255,255,255,0.3)', 'rgba(200,200,200,0.3)'] } },
+                    axisLine: { lineStyle: { color: '#666' } }
                   },
                   series: [
                     {
-                      name: '成绩',
+                      name: '我的成绩',
                       type: 'radar',
-                      symbolSize: 8,  // 数据点大小
-                      lineStyle: {
-                        width: 3,       // 线条宽度
-                        color: '#4e79a7'
-                      },
-                      itemStyle: {
-                        color: '#4e79a7'
-                      },
-                      data: [
-                        {
-                          value: scoreValues,
-                          name: '我的成绩',
-                          areaStyle: {
-                            color: 'rgba(78, 121, 167, 0.3)'  // 填充颜色
-                          }
-                        }
-                      ]
+                      symbolSize: 8,
+                      lineStyle: { width: 3, color: '#4e79a7' },
+                      itemStyle: { color: '#4e79a7' },
+                      areaStyle: { color: 'rgba(78, 121, 167, 0.3)' },
+                      data: [{ value: myScoreValues, name: '我的成绩' }]
+                    },
+                    {
+                      name: '班级平均分',
+                      type: 'radar',
+                      symbolSize: 8,
+                      lineStyle: { width: 3, color: '#e53935' },
+                      itemStyle: { color: '#e53935' },
+                      areaStyle: { color: 'rgba(229, 57, 53, 0.2)' },
+                      data: [{ value: avgScoreValues, name: '班级平均分' }]
                     }
                   ]
                 };
 
-                // 设置图表配置并渲染
                 myChart.setOption(option);
               } else {
-                console.error('获取数据失败:', response.data.msg);
                 alert('获取数据失败: ' + response.data.msg);
               }
             })
-            .catch(function(error) {
+            .catch(error => {
               console.error('请求失败:', error);
-              alert('无法连接到服务器，请稍后再试');
+              alert('服务器连接失败');
             });
   }
 
-  // 页面加载完成后加载数据并绘制图表
   window.addEventListener('load', loadDataAndRenderChart);
-
-  // 窗口大小改变时重新调整图表大小
-  window.addEventListener('resize', function() {
-    myChart.resize();
-  });
+  window.addEventListener('resize', () => myChart.resize());
 </script>
 </body>
 </html>

@@ -101,10 +101,12 @@ public class ScoresController {
         Integer stuId = (Integer) session.getAttribute("studentNo");
         List<Subjects> subjectsList = SubjectsService.getAllSubjects();
         List<Scores> scoresList = ScoreService.getMyAllSubjectsByStuId(stuId);
+        List<Scores> allScoresList = ScoreService.getAllScoresBySname("");
 
         Map<String, Object> resultMap = new HashMap<>();
         resultMap.put("subjects", subjectsList);
-        resultMap.put("scores", scoresList);
+        resultMap.put("myScores", scoresList);
+        resultMap.put("allScores", allScoresList);
 
         return new Results<>("0", "查询成功", resultMap);
     }

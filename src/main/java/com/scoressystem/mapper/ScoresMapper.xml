@@ -60,9 +60,8 @@
         from tb_scores
         join tb_student on tb_scores.stu_id = tb_student.student_no
         join tb_subjects on tb_scores.sub_id = tb_subjects.id
-        where tb_student.student_name = #{stuName}  <!-- 补充表名前缀 -->
+        where tb_student.student_name like concat('%',#{stuName},'%')   <!-- 补充表名前缀 -->
         and tb_scores.del = 0  <!-- 明确指定tb_scores表的del字段 -->
-        and tb_student.del = 0  <!-- 确保学生表的del字段也为0 -->
     </select>
 
     <select id="getScoreById" resultMap="scMap">
