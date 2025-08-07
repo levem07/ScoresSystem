@@ -4,6 +4,7 @@ import com.scoressystem.pojo.Teacher;
 import com.scoressystem.service.TeacherService;
 import com.scoressystem.utils.Results;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -39,4 +40,25 @@ public class TeacherController{
         }
     }
 
+    @PostMapping("/updatePwd")
+    public Results updatePwd(HttpSession session, String pwd, String pwd1, String pwd2) {
+        String userName = (String) session.getAttribute("nowusername");
+        Teacher teacherByName = teacherService.getTeacherByName(userName, pwd);
+        if (teacherByName == null) {
+            return new Results<>("1", "原密码错误");
+        }
+        if (!pwd1.equals(pwd2)) {
+            return new Results<>("2", "两次新密码输入不一致");
+        }
+        if (pwd.equals(pwd1)){
+            return new Results<>("3", "新密码不能与原密码相同");
+        }
+        int i = teacherService.updatePwd(userName, pwd1);
+        if (i > 0) {
+            session.invalidate();
+            return new Results<>("0", "密码修改成功，请重新登录");
+        } else {
+            return new Results<>("5", "密码修改失败，请稍后重试");
+        }
+    }
 }

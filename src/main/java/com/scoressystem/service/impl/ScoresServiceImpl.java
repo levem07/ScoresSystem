@@ -2,6 +2,7 @@ package com.scoressystem.service.impl;
 
 import com.scoressystem.mapper.ScoresMapper;
 import com.scoressystem.pojo.Scores;
+import com.scoressystem.pojo.Subjects;
 import com.scoressystem.service.ScoresService;
 import org.springframework.stereotype.Service;
 
@@ -55,5 +56,15 @@ public class ScoresServiceImpl implements ScoresService {
     @Override
     public Scores getScoreByStuIdAndSubId(Integer stuId, Integer subId) {
         return scoresMapper.getScoreByStuIdAndSubId(stuId, subId);
+    }
+
+    @Override
+    public double getScoresByStuId(Integer stuId) {
+        return scoresMapper.getScoresByStuId(stuId);
+    }
+
+    @Override
+    public List<Scores> getMyAllSubjectsByStuId(Integer stuId) {
+        return scoresMapper.getMyAllSubjectsByStuId(stuId);
     }
 }

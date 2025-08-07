@@ -1,6 +1,7 @@
 package com.scoressystem.service.impl;
 
 import com.scoressystem.mapper.SubjectsMapper;
+import com.scoressystem.pojo.Student;
 import com.scoressystem.pojo.Subjects;
 import com.scoressystem.service.SubjectsService;
 import org.springframework.stereotype.Service;
@@ -55,4 +56,5 @@ public class SubjectsServiceImpl implements SubjectsService {
     public List<Subjects> getAllSubjects() {
         return subjectsMapper.getAllSubjects();
     }
+
 }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpSession;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,9 +76,6 @@ public class ScoresController {
         if (existingScore != null) {
             return new Results<>("4", "该学生的此科目成绩已存在");
         }
-        System.out.println(score);
-        System.out.println("准备添加成绩: " + score.getStuId() + ", " + score.getSubId() + ", " + score.getScore());
-
         // 新增成绩（假设id是自增，无需手动设置）
         int result = ScoreService.addScore(score);
         if (result > 0) {
@@ -85,5 +83,29 @@ public class ScoresController {
         } else {
             return new Results<>("1", "添加失败");
         }
+    }
+
+    @RequestMapping("/getMyScore")
+    public Results<List<Scores>> getMyScore(HttpSession session) {
+        Integer stuId = (Integer) session.getAttribute("studentNo");
+        List<Scores> scores = ScoreService.getMyAllSubjectsByStuId(stuId);
+        if (scores != null && !scores.isEmpty()) {
+            return new Results<>("0", "查询成功", scores);
+        } else {
+            return new Results<>("1", "没有找到相关成绩");
+        }
+    }
+
+    @RequestMapping("/getAllSubjectsAndMyScores")
+    public Results<Map<String, Object>> getAllSubjectsAndMyScores(HttpSession session) {
+        Integer stuId = (Integer) session.getAttribute("studentNo");
+        List<Subjects> subjectsList = SubjectsService.getAllSubjects();
+        List<Scores> scoresList = ScoreService.getMyAllSubjectsByStuId(stuId);
+
+        Map<String, Object> resultMap = new HashMap<>();
+        resultMap.put("subjects", subjectsList);
+        resultMap.put("scores", scoresList);
+
+        return new Results<>("0", "查询成功", resultMap);
     }
 }

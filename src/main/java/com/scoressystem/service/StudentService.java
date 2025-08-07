@@ -21,4 +21,8 @@ public interface StudentService {
     int addStudent(Student student);
 
     Student getStudentById(Integer studentNo);
+
+    Student getStudentByUser(Integer studentNo,String studentPwd);
+
+    int updateStudentPass(Integer studentNo, String studentPwd);
 }

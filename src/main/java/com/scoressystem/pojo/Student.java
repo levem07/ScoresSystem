@@ -18,6 +18,7 @@ public class Student {
     private Integer stuDel;
     private Integer stuAge;
     private String stuBirthday;
+    private String stuPass;
 
     private List<Teacher> teacherList;
 

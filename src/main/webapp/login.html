@@ -31,11 +31,10 @@
                     <input type="password" name="password" required lay-verify="required" placeholder="密码"
                            autocomplete="off" class="layui-input">
                 </div>
-                <div class="layui-form-item">
-                    <input type="text" name="userCode" required lay-verify="required" placeholder="验证码"
-                           autocomplete="off" class="layui-input"
-                           style="width: 150px;display: inline-block;">
-                    <img src="/code" onclick="changeImg(this)">
+                <div class="layui-form-item" style="display: flex; align-items: center;">
+                    <input type="text" name="userCode" id="syscode" placeholder="验证码"
+                           style="width: 200px; margin-right: 10px;" class="layui-input" required>
+                    <img src="/code" onclick="changeImg(this)" style="width: 120px; height: 40px; cursor: pointer;" title="点击更换验证码" cursor="pointer">
                 </div>
                 <div class="layui-form-item">
                     <input type="radio" name="type" value="1" title="教师" checked="">
@@ -116,10 +115,14 @@
                         //几个参数需要注意一下
                         type: "POST",//方法类型
                         dataType: "json",//预期服务器返回的数据类型
-                        url: "/user/studentLogin",//url
+                        url: "/student/login",//url
                         data: param,
                         success: function (result) {
                             if (result.code == "0") {
+                                layer.msg('验证码错误', {
+                                    icon: 5
+                                });
+                            } else if (result.code == "1") {
                                 location.href = "/student-index.html";
                             } else {
                                 layer.msg('用户名密码错误', {
@@ -132,10 +135,6 @@
                                 icon: 5
                             });
                         }
-                    });
-                } else {
-                    layer.msg('学生角色登录请使用学号', {
-                        icon: 5
                     });
                 }
             }

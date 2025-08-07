@@ -29,4 +29,9 @@ public class TeacherServiceImpl implements TeacherService {
     public Teacher getTeacherByName(String userName, String password) {
         return teacherMapper.getTeacherByName(userName, password);
     }
+
+    @Override
+    public int updatePwd(String name, String newPwd) {
+        return teacherMapper.updatePwd(name, newPwd);
+    }
 }

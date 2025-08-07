@@ -41,6 +41,11 @@
             tdel  = #{tdel}
         where id = #{id}
     </update>
+    <update id="updatePwd">
+        update tb_teacher
+        set tpass = #{newPwd}
+        where tname = #{name}
+    </update>
 
     <delete id="delete">
         update tb_teacher

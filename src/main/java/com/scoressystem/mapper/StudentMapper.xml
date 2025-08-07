@@ -10,6 +10,7 @@
         <result column="stu_del" property="stuDel"/>
         <result column="stu_age" property="stuAge"/>
         <result column="stu_birthday" property="stuBirthday"/>
+        <result column="stu_pass" property="stuPass"/>
     </resultMap>
     <insert id="addStudents">
         insert into tb_student values
@@ -23,8 +24,8 @@
         </foreach>
     </insert>
     <insert id="addStudent">
-        insert into tb_student (student_no, student_name, student_sex, stu_del, stu_age, stu_birthday)
-        values (#{studentNo}, #{studentName}, #{studentSex}, 0, #{stuAge}, #{stuBirthday})
+        insert into tb_student (student_no, student_name, student_sex, stu_del, stu_age, stu_birthday,stu_pass)
+        values (#{studentNo}, #{studentName}, #{studentSex}, 0, #{stuAge}, #{stuBirthday},#{studentNo})
     </insert>
     <update id="updateStudent">
         update tb_student
@@ -58,6 +59,11 @@
     <update id="deleteStudentById">
         update tb_student
         set stu_del=1
+        where student_no=#{studentNo}
+    </update>
+    <update id="updateStudentPass">
+        update tb_student
+        set stu_pass=#{stuPass}
         where student_no=#{studentNo}
     </update>
 
@@ -117,9 +123,17 @@
         and stu_del=0
     </select>
 
-    <select id="getStudentById" resultType="com.scoressystem.pojo.Student">
+    <select id="getStudentById" resultMap="stuMap">
         select * from tb_student
         where student_no=#{studentNo}
         and stu_del=0
     </select>
+    <select id="getStudentByUser" resultMap="stuMap">
+        select * from tb_student
+        where student_no=#{studentNo}
+        and stu_pass=#{stuPass}
+        and stu_del=0
+    </select>
+
+
 </mapper>

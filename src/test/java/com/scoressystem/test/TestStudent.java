@@ -82,4 +82,16 @@ public class TestStudent {
         }
     }
 
+    @Test
+    public void getStudentByUser() {
+        Integer studentNo = 201723132;
+        //Student student = studentMapper.getStudentById(studentNo);
+        Student student = studentMapper.getStudentByUser(studentNo,"201723132");
+        if (student != null) {
+            System.out.println("学生信息：" + student);
+        } else {
+            System.out.println("未找到学生信息");
+        }
+    }
+
 }

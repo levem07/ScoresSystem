@@ -24,4 +24,8 @@ public interface ScoresMapper {
     int updateScore(Scores score);
 
     Scores getScoreByStuIdAndSubId(@Param("stuId") Integer stuId, @Param("subId") Integer subId);
+
+    double getScoresByStuId(Integer stuId);
+
+    List<Scores> getMyAllSubjectsByStuId(@Param("stuId") Integer stuId);
 }

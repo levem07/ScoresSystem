@@ -39,4 +39,6 @@ public interface TeacherMapper {
     Map<String, Object> getTeacherInfo();
 
     Teacher getTeacherByName(@Param("name") String name, @Param("password") String password);
+
+    int updatePwd(@Param("name") String name, @Param("newPwd") String newPwd);
 }

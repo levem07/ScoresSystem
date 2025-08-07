@@ -29,7 +29,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public int deleteStudentById(Integer studentNo) {
-        return  studentMapper.deleteStudentById(studentNo);
+        return studentMapper.deleteStudentById(studentNo);
     }
 
     @Override
@@ -50,6 +50,16 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Student getStudentById(Integer studentNo) {
         return studentMapper.getStudentById(studentNo);
+    }
+
+    @Override
+    public Student getStudentByUser(Integer studentNo, String studentPwd) {
+        return studentMapper.getStudentByUser(studentNo, studentPwd);
+    }
+
+    @Override
+    public int updateStudentPass(Integer studentNo, String studentPwd) {
+        return studentMapper.updateStudentPass(studentNo, studentPwd);
     }
 
 

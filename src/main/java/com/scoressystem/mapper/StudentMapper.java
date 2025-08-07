@@ -53,4 +53,8 @@ public interface StudentMapper {
     int addStudent(Student student);
 
     Student getStudentById(Integer studentNo);
+
+    Student getStudentByUser(@Param("studentNo")  Integer studentNo, @Param("stuPass") String stuPass);
+
+    int updateStudentPass(@Param("studentNo") Integer studentNo, @Param("stuPass") String stuPass);
 }

@@ -1,6 +1,8 @@
 package com.scoressystem.service;
 
+import com.scoressystem.pojo.Student;
 import com.scoressystem.pojo.Subjects;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Map;
@@ -22,4 +24,5 @@ public interface SubjectsService {
     Subjects getSubjectById(Integer SubjectNo);
 
     List<Subjects> getAllSubjects();
+
 }

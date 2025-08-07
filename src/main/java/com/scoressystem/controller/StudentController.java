@@ -2,6 +2,7 @@ package com.scoressystem.controller;
 
 
 import com.scoressystem.pojo.Student;
+import com.scoressystem.pojo.Teacher;
 import com.scoressystem.service.StudentService;
 import com.scoressystem.utils.Results;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpSession;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -82,6 +84,51 @@ public class StudentController {
             return new Results<>("1", "查询失败");
         }
 
+    }
+
+    @RequestMapping("/login")
+    public Results login(Integer userName, String password,
+                         String userCode, HttpSession session) {
+
+        Object sysCodeObj = session.getAttribute("systemCode");
+        if (sysCodeObj == null) {
+            return new Results<>("0", "验证码已过期，请刷新重试");
+        }
+        String sysCode = sysCodeObj.toString();
+        if (!sysCode.equalsIgnoreCase(userCode)) {
+            return new Results<>("0", "验证码错误");
+        }
+        Integer userNo = (Integer) userName;
+        Student student = studentService.getStudentByUser(userNo, password);
+        if (student == null){
+            return new Results<>("2", "用户名或密码错误");
+        } else {
+            session.setAttribute("nowusername", student.getStudentName());
+            session.setAttribute("studentNo", student.getStudentNo());
+            return new Results<>("1", "登录成功", student,0);
+        }
+    }
+
+    @PostMapping("/updatePwd")
+    public Results updatePwd(HttpSession session, String pwd, String pwd1, String pwd2) {
+        Integer studentNo = (Integer)session.getAttribute("studentNo");
+        Student studentByUser = studentService.getStudentByUser(studentNo, pwd);
+        if (studentByUser == null) {
+            return new Results<>("1", "原密码错误");
+        }
+        if (!pwd1.equals(pwd2)) {
+            return new Results<>("2", "两次新密码输入不一致");
+        }
+        if (pwd.equals(pwd1)){
+            return new Results<>("3", "新密码不能与原密码相同");
+        }
+        int i = studentService.updateStudentPass(studentNo, pwd1);
+        if (i > 0) {
+            session.invalidate();
+            return new Results<>("0", "密码修改成功，请重新登录");
+        } else {
+            return new Results<>("5", "密码修改失败，请稍后重试");
+        }
     }
 
 }
