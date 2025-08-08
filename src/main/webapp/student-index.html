@@ -129,11 +129,15 @@
                 $("#nowusername").text(nowusername);
             } else {
                 layer.msg('请先登录', {icon: 5}, function () {
-                    // location.href="/login.html";
+                    location.href="/login.html";
                 });
             }
+        }).fail(function() {  // 添加失败处理
+            layer.msg('请先登录', {icon: 5}, function () {
+                location.href="/login.html";
+            });
         });
-    })
+    });
 </script>
 <script src="assets/admin/layui/layui.js" type="text/javascript" charset="utf-8"></script>
 <script src="assets/admin/js/common.js" type="text/javascript" charset="utf-8"></script>
